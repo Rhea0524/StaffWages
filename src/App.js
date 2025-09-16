@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import './App.css'; // You'll need to create this CSS file
 
 function App() {
   // Initial staff data with their hourly rates
@@ -32,6 +33,10 @@ function App() {
   // State to track if we're editing an existing week
   const [editingWeek, setEditingWeek] = useState(null);
 
+  // Animation state
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [animatingCards, setAnimatingCards] = useState(new Set());
+
   // Get current date for default week
   const getCurrentWeekDates = () => {
     const today = new Date();
@@ -53,13 +58,27 @@ function App() {
   };
 
   // Set default week dates on first load
-  React.useEffect(() => {
+  useEffect(() => {
     if (!weekStart && !weekEnd) {
       const dates = getCurrentWeekDates();
       setWeekStart(dates.start);
       setWeekEnd(dates.end);
     }
+    // Trigger entrance animation
+    setTimeout(() => setIsLoaded(true), 100);
   }, [weekStart, weekEnd]);
+
+  // Function to trigger card animation
+  const triggerCardAnimation = (staffId) => {
+    setAnimatingCards(prev => new Set([...prev, staffId]));
+    setTimeout(() => {
+      setAnimatingCards(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(staffId);
+        return newSet;
+      });
+    }, 600);
+  };
 
   // Function to handle hours input change
   const handleHoursChange = (staffId, hours) => {
@@ -67,6 +86,7 @@ function App() {
       ...prev,
       [staffId]: parseFloat(hours) || 0
     }));
+    triggerCardAnimation(staffId);
   };
 
   // Function to handle deductions input change
@@ -75,6 +95,7 @@ function App() {
       ...prev,
       [staffId]: parseFloat(deductionAmount) || 0
     }));
+    triggerCardAnimation(staffId);
   };
 
   // Function to calculate weekly wage (before deductions)
@@ -85,7 +106,7 @@ function App() {
   // Function to calculate final wage after deductions
   const calculateFinalWage = (hourlyRate, hours, deductionAmount) => {
     const grossWage = hourlyRate * hours;
-    const finalWage = Math.max(0, grossWage - deductionAmount); // Ensure wage doesn't go negative
+    const finalWage = Math.max(0, grossWage - deductionAmount);
     return finalWage.toFixed(2);
   };
 
@@ -126,7 +147,6 @@ function App() {
     };
 
     if (editingWeek) {
-      // Update existing week
       setWeeklyRecords(prev => prev.map(record => 
         record.weekStart === editingWeek.weekStart && record.weekEnd === editingWeek.weekEnd 
           ? weekData 
@@ -135,7 +155,6 @@ function App() {
       setEditingWeek(null);
       alert('Week data updated successfully!');
     } else {
-      // Check if this week already exists
       const existingWeek = weeklyRecords.find(record => 
         record.weekStart === weekStart && record.weekEnd === weekEnd
       );
@@ -150,7 +169,6 @@ function App() {
           alert('Week data updated successfully!');
         }
       } else {
-        // Add new week
         setWeeklyRecords(prev => [...prev, weekData]);
         alert('Week data saved successfully!');
       }
@@ -205,94 +223,84 @@ function App() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#f3f4f6', padding: '32px 16px' }}>
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <div style={{ backgroundColor: 'white', borderRadius: '8px', boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)', padding: '24px' }}>
-          <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#1f2937', marginBottom: '32px', textAlign: 'center' }}>
-            Weekly Staff Wages Tracker
-          </h1>
+    <div className="app-container">
+      <div className="app-wrapper">
+        <div className={`main-card ${isLoaded ? 'fade-in-up' : ''}`}>
+          
+          {/* Header */}
+          <div className="header">
+            <h1 className="main-title">
+              💰 Weekly Staff Wages Tracker
+            </h1>
+            <p className="header-subtitle">
+              Manage and track your team's wages with style
+            </p>
+          </div>
 
           {/* Week Selection */}
-          <div style={{ backgroundColor: '#f8fafc', padding: '20px', borderRadius: '8px', marginBottom: '32px' }}>
-            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', margin: '0 0 16px 0' }}>
-              {editingWeek ? 'Editing Week' : 'Current Week'}
+          <div className={`week-selection ${isLoaded ? 'slide-in-right' : ''}`}>
+            <h3 className="section-title">
+              📅 {editingWeek ? 'Editing Week' : 'Current Week'}
             </h3>
             {editingWeek && (
-              <div style={{ backgroundColor: '#fef3c7', padding: '12px', borderRadius: '4px', marginBottom: '16px', fontSize: '14px', color: '#92400e' }}>
-                📝 You are editing an existing week. Click "Save Week Data" to update it, or "New Week" to cancel editing.
+              <div className="editing-notice">
+                ✏️ You are editing an existing week. Click "Update Week Data" to save changes, or "Cancel Edit" to exit.
               </div>
             )}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', alignItems: 'end' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#374151', marginBottom: '8px' }}>
+            <div className="week-inputs">
+              <div className="input-group">
+                <label className="input-label">
                   Week Start (Monday):
                 </label>
                 <input
                   type="date"
                   value={weekStart}
                   onChange={(e) => setWeekStart(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '8px 12px',
-                    border: '1px solid #d1d5db',
-                    borderRadius: '4px',
-                    fontSize: '14px'
-                  }}
+                  className="date-input"
                 />
               </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#374151', marginBottom: '8px' }}>
+              <div className="input-group">
+                <label className="input-label">
                   Week End (Sunday):
                 </label>
                 <input
                   type="date"
                   value={weekEnd}
                   onChange={(e) => setWeekEnd(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '8px 12px',
-                    border: '1px solid #d1d5db',
-                    borderRadius: '4px',
-                    fontSize: '14px'
-                  }}
+                  className="date-input"
                 />
               </div>
-              <div>
+              <div className="input-group">
                 <button
                   onClick={startNewWeek}
-                  style={{
-                    backgroundColor: '#10b981',
-                    color: 'white',
-                    padding: '10px 16px',
-                    border: 'none',
-                    borderRadius: '4px',
-                    fontSize: '14px',
-                    cursor: 'pointer',
-                    width: '100%'
-                  }}
+                  className="new-week-btn"
                 >
-                  {editingWeek ? 'Cancel Edit' : 'New Week'}
+                  {editingWeek ? '❌ Cancel Edit' : '🆕 New Week'}
                 </button>
               </div>
             </div>
           </div>
 
           {/* Staff Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px', marginBottom: '32px' }}>
-            {staff.map(member => (
-              <div key={member.id} style={{ backgroundColor: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: '8px', padding: '24px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                  <h2 style={{ fontSize: '24px', fontWeight: '600', color: '#1f2937', margin: 0 }}>
-                    {member.name}
+          <div className="staff-grid">
+            {staff.map((member, index) => (
+              <div 
+                key={member.id} 
+                className={`staff-card ${isLoaded ? 'fade-in-up' : ''} ${animatingCards.has(member.id) ? 'pulse-animation' : ''}`}
+                style={{ animationDelay: `${0.3 + index * 0.1}s` }}
+              >
+                <div className="staff-header">
+                  <h2 className="staff-name">
+                    👤 {member.name}
                   </h2>
-                  <span style={{ backgroundColor: '#dbeafe', color: '#1e40af', padding: '4px 12px', borderRadius: '20px', fontSize: '14px', fontWeight: '500' }}>
+                  <span className="hourly-rate">
                     R{member.hourlyRate}/hour
                   </span>
                 </div>
 
-                <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#374151', marginBottom: '8px' }}>
-                    Hours Worked This Week:
+                <div className="input-group">
+                  <label className="input-label">
+                    ⏰ Hours Worked This Week:
                   </label>
                   <input
                     type="number"
@@ -301,20 +309,13 @@ function App() {
                     step="0.5"
                     value={hoursWorked[member.id]}
                     onChange={(e) => handleHoursChange(member.id, e.target.value)}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      border: '1px solid #d1d5db',
-                      borderRadius: '4px',
-                      fontSize: '16px',
-                      outline: 'none'
-                    }}
+                    className="hours-input"
                   />
                 </div>
 
-                <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#374151', marginBottom: '8px' }}>
-                    Deductions (Lateness/Other):
+                <div className="input-group">
+                  <label className="input-label">
+                    💸 Deductions (Lateness/Other):
                   </label>
                   <input
                     type="number"
@@ -323,38 +324,31 @@ function App() {
                     value={deductions[member.id]}
                     onChange={(e) => handleDeductionsChange(member.id, e.target.value)}
                     placeholder="Enter deduction amount in Rand"
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      border: '1px solid #d1d5db',
-                      borderRadius: '4px',
-                      fontSize: '16px',
-                      outline: 'none'
-                    }}
+                    className="deduction-input"
                   />
                 </div>
 
-                <div style={{ padding: '16px', backgroundColor: '#f8fafc', border: '1px solid #d1d5db', borderRadius: '4px', marginBottom: '12px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <span style={{ fontWeight: '500', color: '#374151', fontSize: '14px' }}>Gross Wage:</span>
-                    <span style={{ fontSize: '16px', fontWeight: '600', color: '#374151' }}>
+                <div className="wage-breakdown">
+                  <div className="wage-item">
+                    <span className="wage-label">💰 Gross Wage:</span>
+                    <span className="wage-amount">
                       R{calculateWeeklyWage(member.hourlyRate, hoursWorked[member.id])}
                     </span>
                   </div>
                   {deductions[member.id] > 0 && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <span style={{ fontWeight: '500', color: '#dc2626', fontSize: '14px' }}>Deductions:</span>
-                      <span style={{ fontSize: '16px', fontWeight: '600', color: '#dc2626' }}>
+                    <div className="wage-item deduction-item">
+                      <span className="wage-label">➖ Deductions:</span>
+                      <span className="wage-amount deduction-amount">
                         -R{deductions[member.id].toFixed(2)}
                       </span>
                     </div>
                   )}
                 </div>
 
-                <div style={{ padding: '16px', backgroundColor: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: '4px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontWeight: '500', color: '#065f46' }}>Final Wage:</span>
-                    <span style={{ fontSize: '20px', fontWeight: 'bold', color: '#065f46' }}>
+                <div className="final-wage">
+                  <div className="final-wage-content">
+                    <span className="final-wage-label">✨ Final Wage:</span>
+                    <span className="final-wage-amount">
                       R{calculateFinalWage(member.hourlyRate, hoursWorked[member.id], deductions[member.id])}
                     </span>
                   </div>
@@ -364,26 +358,26 @@ function App() {
           </div>
 
           {/* Summary Section */}
-          <div style={{ backgroundColor: '#1f2937', color: 'white', padding: '24px', borderRadius: '8px', marginBottom: '24px' }}>
-            <h3 style={{ fontSize: '24px', fontWeight: '600', marginBottom: '16px', margin: '0 0 16px 0' }}>
-              Week of {weekStart} to {weekEnd}
+          <div className={`summary-section ${isLoaded ? 'slide-in-right' : ''}`}>
+            <h3 className="summary-title">
+              📊 Week of {weekStart} to {weekEnd}
             </h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '16px' }}>
-              <div>
-                <p style={{ fontSize: '14px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0' }}>Total Hours</p>
-                <p style={{ fontSize: '24px', fontWeight: 'bold', margin: 0 }}>
+            <div className="summary-grid">
+              <div className="summary-card">
+                <p className="summary-label">⏱️ Total Hours</p>
+                <p className="summary-value">
                   {Object.values(hoursWorked).reduce((total, hours) => total + hours, 0)} hours
                 </p>
               </div>
-              <div>
-                <p style={{ fontSize: '14px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0' }}>Total Deductions</p>
-                <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#fca5a5', margin: 0 }}>
+              <div className="summary-card">
+                <p className="summary-label">💸 Total Deductions</p>
+                <p className="summary-value deduction-value">
                   R{calculateTotalDeductions()}
                 </p>
               </div>
-              <div>
-                <p style={{ fontSize: '14px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0' }}>Final Total Wages</p>
-                <p style={{ fontSize: '24px', fontWeight: 'bold', margin: 0 }}>
+              <div className="summary-card total-wages-card">
+                <p className="summary-label">💎 Final Total Wages</p>
+                <p className="summary-value total-wages-value">
                   R{calculateTotalWages()}
                 </p>
               </div>
@@ -391,36 +385,18 @@ function App() {
           </div>
 
           {/* Action Buttons */}
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '32px' }}>
+          <div className="action-buttons">
             <button
               onClick={saveWeeklyData}
-              style={{
-                backgroundColor: editingWeek ? '#f59e0b' : '#3b82f6',
-                color: 'white',
-                padding: '12px 24px',
-                border: 'none',
-                borderRadius: '6px',
-                fontSize: '16px',
-                fontWeight: '500',
-                cursor: 'pointer'
-              }}
+              className={`action-btn save-btn ${editingWeek ? 'update-btn' : ''}`}
             >
-              {editingWeek ? 'Update Week Data' : 'Save Week Data'}
+              {editingWeek ? '📝 Update Week Data' : '💾 Save Week Data'}
             </button>
             <button
               onClick={resetCurrentWeek}
-              style={{
-                backgroundColor: '#ef4444',
-                color: 'white',
-                padding: '12px 24px',
-                border: 'none',
-                borderRadius: '6px',
-                fontSize: '16px',
-                fontWeight: '500',
-                cursor: 'pointer'
-              }}
+              className="action-btn reset-btn"
             >
-              Reset Hours
+              🔄 Reset Hours
             </button>
             <button
               onClick={() => {
@@ -429,109 +405,90 @@ function App() {
                   alert('All records cleared!');
                 }
               }}
-              style={{
-                backgroundColor: '#6b7280',
-                color: 'white',
-                padding: '12px 24px',
-                border: 'none',
-                borderRadius: '6px',
-                fontSize: '16px',
-                fontWeight: '500',
-                cursor: 'pointer'
-              }}
+              className="action-btn clear-btn"
             >
-              Clear All History
+              🗑️ Clear All History
             </button>
           </div>
 
           {/* Saved Records */}
           {weeklyRecords.length > 0 && (
-            <div style={{ backgroundColor: '#f8fafc', padding: '24px', borderRadius: '8px' }}>
-              <h3 style={{ fontSize: '24px', fontWeight: '600', marginBottom: '20px', margin: '0 0 20px 0' }}>
-                Saved Weekly Records ({weeklyRecords.length} weeks)
+            <div className={`records-section ${isLoaded ? 'fade-in-up' : ''}`}>
+              <h3 className="records-title">
+                📈 Saved Weekly Records ({weeklyRecords.length} weeks)
               </h3>
               
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
+              <div className="table-container">
+                <table className="records-table">
                   <thead>
-                    <tr style={{ backgroundColor: '#e5e7eb' }}>
-                      <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #d1d5db' }}>Week</th>
-                      <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #d1d5db' }}>Isaac</th>
-                      <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #d1d5db' }}>Zandile</th>
-                      <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #d1d5db' }}>Wyson</th>
-                      <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #d1d5db' }}>Total Hours</th>
-                      <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #d1d5db' }}>Deductions</th>
-                      <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #d1d5db' }}>Total Wages</th>
-                      <th style={{ padding: '12px', textAlign: 'left', borderBottom: '1px solid #d1d5db' }}>Actions</th>
+                    <tr className="table-header">
+                      <th>📅 Week</th>
+                      <th>👤 Isaac</th>
+                      <th>👤 Zandile</th>
+                      <th>👤 Wyson</th>
+                      <th>⏱️ Total Hours</th>
+                      <th>💸 Deductions</th>
+                      <th>💰 Total Wages</th>
+                      <th>⚡ Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {weeklyRecords
-                      .sort((a, b) => new Date(b.weekStart) - new Date(a.weekStart)) // Sort by most recent first
+                      .sort((a, b) => new Date(b.weekStart) - new Date(a.weekStart))
                       .map((record, displayIndex) => (
-                      <tr key={`${record.weekStart}-${record.weekEnd}`} style={{ 
-                        backgroundColor: displayIndex % 2 === 0 ? 'white' : '#f9fafb',
-                        border: editingWeek && editingWeek.weekStart === record.weekStart && editingWeek.weekEnd === record.weekEnd ? '2px solid #f59e0b' : 'none'
-                      }}>
-                        <td style={{ padding: '12px', borderBottom: '1px solid #e5e7eb' }}>
-                          <div style={{ fontSize: '12px', fontWeight: '500' }}>
+                      <tr 
+                        key={`${record.weekStart}-${record.weekEnd}`} 
+                        className={`table-row ${displayIndex % 2 === 0 ? 'even-row' : 'odd-row'} ${
+                          editingWeek && editingWeek.weekStart === record.weekStart && editingWeek.weekEnd === record.weekEnd ? 'editing-row' : ''
+                        }`}
+                      >
+                        <td className="week-cell">
+                          <div className="week-dates">
                             {new Date(record.weekStart).toLocaleDateString()} - {new Date(record.weekEnd).toLocaleDateString()}
                           </div>
-                          <div style={{ fontSize: '10px', color: '#6b7280' }}>
-                            Saved: {record.savedDate}
+                          <div className="saved-date">
+                            💾 Saved: {record.savedDate}
                           </div>
                         </td>
                         {record.staffData.map(member => (
-                          <td key={member.id} style={{ padding: '12px', borderBottom: '1px solid #e5e7eb' }}>
-                            <div style={{ fontSize: '12px' }}>
-                              <div>{member.hoursWorked}h</div>
-                              {member.deductions > 0 && (
-                                <div style={{ color: '#dc2626', fontSize: '10px' }}>-R{member.deductions.toFixed(2)}</div>
-                              )}
-                              <div style={{ fontWeight: 'bold', color: '#065f46' }}>
-                                R{member.finalWage || member.weeklyWage}
+                          <td key={member.id} className="staff-data-cell">
+                            <div className="staff-hours">
+                              ⏰ {member.hoursWorked}h
+                            </div>
+                            {member.deductions > 0 && (
+                              <div className="staff-deductions">
+                                💸 -R{member.deductions.toFixed(2)}
                               </div>
+                            )}
+                            <div className="staff-wage">
+                              R{member.finalWage || member.weeklyWage}
                             </div>
                           </td>
                         ))}
-                        <td style={{ padding: '12px', borderBottom: '1px solid #e5e7eb', fontWeight: '500' }}>
-                          {record.totalHours}h
+                        <td className="total-hours-cell">
+                          ⏱️ {record.totalHours}h
                         </td>
-                        <td style={{ padding: '12px', borderBottom: '1px solid #e5e7eb', fontWeight: '500', color: '#dc2626' }}>
-                          R{record.totalDeductions || '0.00'}
+                        <td className="total-deductions-cell">
+                          💸 R{record.totalDeductions || '0.00'}
                         </td>
-                        <td style={{ padding: '12px', borderBottom: '1px solid #e5e7eb', fontWeight: 'bold', color: '#065f46' }}>
-                          R{record.totalWages}
+                        <td className="total-wages-cell">
+                          <div className="total-wages-display">
+                            R{record.totalWages}
+                          </div>
                         </td>
-                        <td style={{ padding: '12px', borderBottom: '1px solid #e5e7eb' }}>
-                          <div style={{ display: 'flex', gap: '8px' }}>
+                        <td className="actions-cell">
+                          <div className="action-buttons-small">
                             <button
                               onClick={() => loadWeekForEditing(record)}
-                              style={{
-                                backgroundColor: '#f59e0b',
-                                color: 'white',
-                                padding: '4px 8px',
-                                border: 'none',
-                                borderRadius: '3px',
-                                fontSize: '12px',
-                                cursor: 'pointer'
-                              }}
+                              className="edit-btn-small"
                             >
-                              Edit
+                              ✏️ Edit
                             </button>
                             <button
                               onClick={() => deleteWeekRecord(record)}
-                              style={{
-                                backgroundColor: '#ef4444',
-                                color: 'white',
-                                padding: '4px 8px',
-                                border: 'none',
-                                borderRadius: '3px',
-                                fontSize: '12px',
-                                cursor: 'pointer'
-                              }}
+                              className="delete-btn-small"
                             >
-                              Delete
+                              🗑️ Delete
                             </button>
                           </div>
                         </td>

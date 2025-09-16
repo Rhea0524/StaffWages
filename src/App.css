@@ -1,38 +1,828 @@
-.App {
+/* Reset and base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #3d5a80 100%);
+  min-height: 100vh;
+  color: #333;
+  overflow-x: hidden;
+}
+
+/* App container styles */
+.app-container {
+  min-height: 100vh;
+  padding: 20px;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(255, 215, 0, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(255, 215, 0, 0.08) 0%, transparent 50%),
+    linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #3d5a80 100%);
+  position: relative;
+}
+
+.app-container::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="%23ffffff" fill-opacity="0.02"/><circle cx="75" cy="75" r="1" fill="%23ffd700" fill-opacity="0.03"/><circle cx="50" cy="10" r="0.5" fill="%23ffffff" fill-opacity="0.015"/><circle cx="80" cy="40" r="0.8" fill="%23ffd700" fill-opacity="0.02"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Main card */
+.main-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow: 
+    0 25px 50px -12px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(255, 215, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.main-card.fade-in-up {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Header styles */
+.header {
+  text-align: center;
+  margin-bottom: 40px;
+  position: relative;
+}
+
+.main-title {
+  font-size: 2.75rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #1e3c72 0%, #ffd700 50%, #2a5298 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 12px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  position: relative;
+}
+
+.main-title::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 4px;
+  background: linear-gradient(90deg, #1e3c72, #ffd700, #2a5298);
+  border-radius: 2px;
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+.header-subtitle {
+  font-size: 1.2rem;
+  color: #64748b;
+  font-weight: 500;
+  opacity: 0;
+  animation: fadeInDelay 0.8s ease-out 0.3s forwards;
+}
+
+/* Week selection styles */
+.week-selection {
+  background: linear-gradient(135deg, rgba(30, 60, 114, 0.05) 0%, rgba(255, 215, 0, 0.08) 100%);
+  border: 1px solid rgba(30, 60, 114, 0.1);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 32px;
+  opacity: 0;
+  transform: translateX(30px);
+  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.week-selection.slide-in-right {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1e3c72;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.editing-notice {
+  background: linear-gradient(135deg, #ffd700, #ffed4a);
+  color: #92400e;
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-weight: 600;
+  border: 1px solid rgba(146, 64, 14, 0.2);
+  animation: pulse 2s infinite;
+}
+
+.week-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 20px;
+  align-items: end;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input-label {
+  font-weight: 600;
+  color: #374151;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.date-input {
+  padding: 12px 16px;
+  border: 2px solid rgba(30, 60, 114, 0.2);
+  border-radius: 12px;
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.8);
+  transition: all 0.3s ease;
+  color: #1e3c72;
+  font-weight: 500;
+}
+
+.date-input:focus {
+  outline: none;
+  border-color: #ffd700;
+  box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.2);
+  background: rgba(255, 255, 255, 1);
+  transform: translateY(-1px);
+}
+
+.new-week-btn {
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.9rem;
+  height: fit-content;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+}
+
+.new-week-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(30, 60, 114, 0.4);
+  background: linear-gradient(135deg, #2a5298, #1e3c72);
+}
+
+/* Staff grid */
+.staff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.staff-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+  border: 1px solid rgba(30, 60, 114, 0.1);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 
+    0 10px 25px -5px rgba(0, 0, 0, 0.1),
+    0 0 0 1px rgba(255, 215, 0, 0.05);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  opacity: 0;
+  transform: translateY(30px);
+  backdrop-filter: blur(10px);
+}
+
+.staff-card.fade-in-up {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.staff-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 
+    0 20px 40px -10px rgba(0, 0, 0, 0.15),
+    0 0 0 1px rgba(255, 215, 0, 0.1);
+  border-color: rgba(255, 215, 0, 0.3);
+}
+
+.staff-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #1e3c72, #ffd700, #2a5298);
+  border-radius: 20px 20px 0 0;
+}
+
+.pulse-animation {
+  animation: pulseCard 0.6s ease-in-out;
+}
+
+.staff-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid rgba(255, 215, 0, 0.2);
+}
+
+.staff-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #1e3c72;
+  margin: 0;
+}
+
+.hourly-rate {
+  background: linear-gradient(135deg, #ffd700, #ffed4a);
+  color: #92400e;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+}
+
+.hours-input,
+.deduction-input {
+  padding: 14px 16px;
+  border: 2px solid rgba(30, 60, 114, 0.2);
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.9);
+  transition: all 0.3s ease;
+  color: #1e3c72;
+}
+
+.hours-input:focus,
+.deduction-input:focus {
+  outline: none;
+  border-color: #ffd700;
+  box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.2);
+  background: rgba(255, 255, 255, 1);
+  transform: translateY(-1px);
+}
+
+.wage-breakdown {
+  margin: 20px 0;
+  padding: 16px;
+  background: rgba(30, 60, 114, 0.05);
+  border-radius: 12px;
+  border-left: 4px solid #ffd700;
+}
+
+.wage-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.wage-item:last-child {
+  margin-bottom: 0;
+}
+
+.wage-label {
+  font-weight: 600;
+  color: #374151;
+}
+
+.wage-amount {
+  font-weight: 700;
+  color: #1e3c72;
+  font-size: 1.1rem;
+}
+
+.deduction-item .wage-amount {
+  color: #dc2626;
+}
+
+.final-wage {
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.final-wage::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.2), transparent);
+  animation: shine 3s infinite;
+}
+
+.final-wage-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.final-wage-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.final-wage-amount {
+  color: #ffd700;
+  font-weight: 800;
+  font-size: 1.4rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* Summary section */
+.summary-section {
+  background: linear-gradient(135deg, rgba(30, 60, 114, 0.1) 0%, rgba(255, 215, 0, 0.1) 100%);
+  border: 1px solid rgba(30, 60, 114, 0.2);
+  border-radius: 20px;
+  padding: 28px;
+  margin-bottom: 32px;
+  opacity: 0;
+  transform: translateX(30px);
+  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.summary-section.slide-in-right {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.summary-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #1e3c72;
+  margin-bottom: 20px;
   text-align: center;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+.summary-card {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(30, 60, 114, 0.1);
+  transition: all 0.3s ease;
 }
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
+.summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
+
+.total-wages-card {
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.total-wages-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+  animation: rotate 4s linear infinite;
+}
+
+.summary-label {
+  font-weight: 600;
+  margin-bottom: 8px;
+  opacity: 0.8;
+  font-size: 0.95rem;
+}
+
+.summary-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1e3c72;
+}
+
+.total-wages-card .summary-value {
+  color: #ffd700;
+  position: relative;
+  z-index: 1;
+}
+
+.deduction-value {
+  color: #dc2626 !important;
+}
+
+/* Action buttons */
+.action-buttons {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  gap: 16px;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  padding: 14px 28px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.save-btn {
+  background: linear-gradient(135deg, #059669, #10b981);
   color: white;
 }
 
-.App-link {
-  color: #61dafb;
+.update-btn {
+  background: linear-gradient(135deg, #ffd700, #ffed4a);
+  color: #92400e;
 }
 
-@keyframes App-logo-spin {
+.reset-btn {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: white;
+}
+
+.clear-btn {
+  background: linear-gradient(135deg, #dc2626, #ef4444);
+  color: white;
+}
+
+.action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.action-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.action-btn:hover::before {
+  left: 100%;
+}
+
+/* Records section */
+.records-section {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.records-section.fade-in-up {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.records-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #1e3c72;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.table-container {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(30, 60, 114, 0.1);
+  overflow-x: auto;
+}
+
+.records-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table-header {
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  color: white;
+}
+
+.table-header th {
+  padding: 16px 12px;
+  text-align: left;
+  font-weight: 700;
+  border-bottom: 3px solid #ffd700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.table-row {
+  transition: all 0.3s ease;
+  border-bottom: 1px solid rgba(30, 60, 114, 0.1);
+}
+
+.even-row {
+  background: rgba(30, 60, 114, 0.02);
+}
+
+.odd-row {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.table-row:hover {
+  background: rgba(255, 215, 0, 0.1);
+  transform: scale(1.01);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.editing-row {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.1)) !important;
+  border: 2px solid rgba(255, 215, 0, 0.5);
+}
+
+.table-row td {
+  padding: 16px 12px;
+  vertical-align: top;
+}
+
+.week-cell {
+  font-weight: 600;
+  color: #1e3c72;
+}
+
+.saved-date {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+.staff-data-cell {
+  text-align: center;
+}
+
+.staff-hours {
+  font-weight: 600;
+  color: #1e3c72;
+  margin-bottom: 2px;
+}
+
+.staff-deductions {
+  font-size: 0.8rem;
+  color: #dc2626;
+  margin-bottom: 2px;
+}
+
+.staff-wage {
+  font-weight: 700;
+  color: #059669;
+  font-size: 1rem;
+}
+
+.total-hours-cell,
+.total-deductions-cell {
+  font-weight: 700;
+  text-align: center;
+}
+
+.total-wages-cell {
+  text-align: center;
+}
+
+.total-wages-display {
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  color: #ffd700;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  display: inline-block;
+}
+
+.actions-cell {
+  text-align: center;
+}
+
+.action-buttons-small {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.edit-btn-small,
+.delete-btn-small {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.edit-btn-small {
+  background: linear-gradient(135deg, #ffd700, #ffed4a);
+  color: #92400e;
+}
+
+.delete-btn-small {
+  background: linear-gradient(135deg, #dc2626, #ef4444);
+  color: white;
+}
+
+.edit-btn-small:hover,
+.delete-btn-small:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Animations */
+@keyframes fadeInDelay {
   from {
-    transform: rotate(0deg);
+    opacity: 0;
+    transform: translateY(20px);
   }
   to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateX(-50%) scaleX(1.1);
+  }
+}
+
+@keyframes pulseCard {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.02);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shine {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .app-container {
+    padding: 16px;
+  }
+  
+  .main-card {
+    padding: 24px;
+  }
+  
+  .main-title {
+    font-size: 2rem;
+  }
+  
+  .week-inputs {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .staff-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .action-btn {
+    width: 100%;
+    max-width: 300px;
+  }
+  
+  .table-container {
+    padding: 12px;
+  }
+  
+  .records-table {
+    font-size: 0.8rem;
+  }
+  
+  .table-header th,
+  .table-row td {
+    padding: 8px 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-title {
+    font-size: 1.75rem;
+  }
+  
+  .header-subtitle {
+    font-size: 1rem;
+  }
+  
+  .staff-header {
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+  
+  .action-buttons-small {
+    flex-direction: column;
+    gap: 4px;
   }
 }
